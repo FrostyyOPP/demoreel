@@ -1,0 +1,31 @@
+{
+  "name": "demoreel",
+  "version": "0.1.0",
+  "description": "Turn a narrated script into a finished, narrated screen-demo video. Generates AI voiceover (ElevenLabs), records a self-playing demo with Playwright, and assembles a synced MP4 with ffmpeg.",
+  "type": "module",
+  "bin": {
+    "demoreel": "bin/demoreel.mjs"
+  },
+  "scripts": {
+    "build:example": "node bin/demoreel.mjs build examples/sql-join/script.yaml",
+    "postinstall": "playwright install chromium || true"
+  },
+  "keywords": [
+    "screencast",
+    "tutorial",
+    "video",
+    "voiceover",
+    "elevenlabs",
+    "playwright",
+    "ffmpeg",
+    "demo"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "playwright": "^1.49.1",
+    "yaml": "^2.6.1"
+  }
+}

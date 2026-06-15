@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 150" font-family="-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif">
+  <defs>
+    <marker id="a" markerWidth="9" markerHeight="9" refX="6" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#8b97a6"/>
+    </marker>
+    <style>
+      .box{fill:#161b22;stroke:#2b333d;rx:10}
+      .t{fill:#d7dee7;font-size:14px;font-weight:600}
+      .s{fill:#8b97a6;font-size:11px}
+      .arr{stroke:#8b97a6;stroke-width:1.6;marker-end:url(#a)}
+      .em{fill:#EA7112}
+    </style>
+  </defs>
+  <rect class="box" x="10"  y="45" width="150" height="60" rx="10"/>
+  <text class="t" x="85" y="72" text-anchor="middle">script.yaml</text>
+  <text class="s" x="85" y="90" text-anchor="middle">say + do</text>
+
+  <rect class="box" x="200" y="45" width="150" height="60" rx="10"/>
+  <text class="t em" x="275" y="72" text-anchor="middle">voiceover</text>
+  <text class="s" x="275" y="90" text-anchor="middle">ElevenLabs</text>
+
+  <rect class="box" x="390" y="45" width="150" height="60" rx="10"/>
+  <text class="t em" x="465" y="72" text-anchor="middle">record</text>
+  <text class="s" x="465" y="90" text-anchor="middle">Playwright</text>
+
+  <rect class="box" x="580" y="45" width="150" height="60" rx="10"/>
+  <text class="t em" x="655" y="72" text-anchor="middle">assemble</text>
+  <text class="s" x="655" y="90" text-anchor="middle">ffmpeg · synced</text>
+
+  <rect class="box" x="770" y="45" width="140" height="60" rx="10" fill="#0f2a17" stroke="#28c840"/>
+  <text class="t" x="840" y="76" text-anchor="middle" fill="#3fb950">final.mp4</text>
+
+  <line class="arr" x1="162" y1="75" x2="198" y2="75"/>
+  <line class="arr" x1="352" y1="75" x2="388" y2="75"/>
+  <line class="arr" x1="542" y1="75" x2="578" y2="75"/>
+  <line class="arr" x1="732" y1="75" x2="768" y2="75"/>
+</svg>

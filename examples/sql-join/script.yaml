@@ -1,0 +1,88 @@
+title: How to Join Two Tables in SQL
+voice: alice
+player: code-editor
+size: [1920, 1080]
+
+header:
+  title: Query Editor
+  subtitle: demo.db
+  badge: SQLite connected
+
+schema:
+  - name: customers
+    color: "#5aa9ff"
+    columns:
+      - { name: customer_id, type: INTEGER, key: true }
+      - { name: name, type: VARCHAR }
+  - name: orders
+    color: "#EA7112"
+    columns:
+      - { name: order_id, type: INTEGER }
+      - { name: customer_id, type: INTEGER, key: true }
+      - { name: amount, type: DECIMAL }
+
+scenes:
+  - say: "In this demo, I will show you how to combine two tables in SQL using a JOIN. Look at the schema on the left. I have a customers table with an ID and a name. I have a separate orders table with order details and a customer ID. Right now the names and the orders live apart. My goal is to see each order next to the customer who placed it."
+    do:
+      - { highlight: { table: customers } }
+      - { wait: 8.5 }
+      - { highlight: { table: orders } }
+      - { wait: 7 }
+      - { highlight: tables }
+
+  - say: "I will start simple. I type SELECT star FROM customers. This pulls every column from the customers table on its own. This is my starting point before I bring in the second table."
+    do:
+      - { highlight: editor }
+      - { type: "SELECT * FROM customers;" }
+
+  - say: "Now I add the second table. After the customers table, I type JOIN, then the name of the orders table. This tells SQL that I want to connect these two tables together. But SQL still needs to know how they relate."
+    do:
+      - { highlight: editor }
+      - { backspace: 1 }
+      - { type: " JOIN orders" }
+
+  - say: "This is the most important part. I type ON, then I match the customer ID in both tables. I write customers dot customer ID equals orders dot customer ID. This shared key is how SQL lines up the right name with the right order."
+    do:
+      - { highlight: editor }
+      - { type: "\n  ON customers.customer_id = orders.customer_id;" }
+      - { keys: on }
+
+  - say: "Right now I am pulling every column with the star. Let me clean that up. I replace the star with just the columns I care about. I ask for the customer name, the order ID, and the amount. Naming columns keeps the result readable."
+    do:
+      - { keys: off }
+      - { highlight: editor }
+      - { setText: "SELECT customers.name, orders.order_id, orders.amount\n  FROM customers JOIN orders\n  ON customers.customer_id = orders.customer_id;" }
+
+  - say: "Now I run the query. And there it is. Each order now sits next to the name of the customer who placed it. SQL matched the rows using the customer ID, exactly as I asked. The two tables are working as one."
+    do:
+      - run:
+          columns: [name, order_id, amount]
+          rows:
+            - ["Maria Alvarez", 1001, "250.00"]
+            - ["Sofia Rossi", 1002, "90.00"]
+            - ["James Whitfield", 1003, "480.00"]
+            - ["Maria Alvarez", 1004, "45.00"]
+            - ["Emma Lindgren", 1005, "320.00"]
+            - ["Daniel Okoro", 1006, "150.00"]
+            - ["James Whitfield", 1007, "75.00"]
+            - ["Emma Lindgren", 1008, "610.00"]
+      - { highlight: results }
+
+  - say: "Let me take this one step further. I add a WHERE line at the end to filter the results. I ask only for orders above one hundred. I run it again, and now the result shows the larger orders alone. The JOIN and the filter work together."
+    do:
+      - { highlight: editor }
+      - { backspace: 1 }
+      - { type: "\n  WHERE orders.amount > 100;" }
+      - run:
+          columns: [name, order_id, amount]
+          rows:
+            - ["Maria Alvarez", 1001, "250.00"]
+            - ["James Whitfield", 1003, "480.00"]
+            - ["Emma Lindgren", 1005, "320.00"]
+            - ["Daniel Okoro", 1006, "150.00"]
+            - ["Emma Lindgren", 1008, "610.00"]
+      - { highlight: results }
+
+  - say: "That is a JOIN in action. You picked two tables, connected them on a shared key, chose your columns, and then filtered the result. This is the same idea as a lookup in a spreadsheet, but built for large datasets. In the next video, we will look at what a LEFT JOIN does differently."
+    do:
+      - { highlight: results }

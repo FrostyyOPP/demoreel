@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>demoreel</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --panel2:#0f141b; --border:#2b333d;
+    --text:#d7dee7; --muted:#8b97a6; --kw:#5aa9ff; --num:#e0b66b; --op:#ff7b72;
+    --accent:#EA7112; --accentb:#ff8a33; --th:#1c2530;
+  }
+  *{box-sizing:border-box; margin:0; padding:0}
+  html,body{height:100%; background:#05070a; overflow:hidden;
+    font-family:-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif; color:var(--text)}
+  .mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
+  #app{margin:0 auto; display:flex; flex-direction:column; background:var(--bg);
+    opacity:0; transition:opacity .5s ease; box-shadow:0 0 0 1px var(--border)}
+  #app.show{opacity:1}
+  header{height:46px; flex:0 0 auto; display:flex; align-items:center; gap:10px;
+    padding:0 18px; background:var(--panel2); border-bottom:1px solid var(--border)}
+  header .dot{width:11px;height:11px;border-radius:50%}
+  header .r{background:#ff5f57}header .y{background:#febc2e}header .g{background:#28c840}
+  header .title{margin-left:14px; color:var(--muted); font-size:14px}
+  header .title b{color:var(--text); font-weight:600}
+  header .db{margin-left:auto; color:var(--muted); font-size:13px}
+  header .db b{color:var(--accentb)}
+  .main{flex:1; display:flex; min-height:0}
+  aside{width:300px; flex:0 0 auto; background:var(--panel); border-right:1px solid var(--border);
+    padding:20px 18px; overflow:auto}
+  aside h3{font-size:12px; letter-spacing:2px; color:var(--muted); margin-bottom:16px; font-weight:700}
+  .tbl{margin-bottom:22px; border:1px solid var(--border); border-radius:9px; overflow:hidden; background:var(--panel2)}
+  .tbl .name{display:flex; align-items:center; gap:8px; padding:10px 12px; font-weight:700; font-size:15px;
+    background:#1b2230; border-bottom:1px solid var(--border)}
+  .tbl .name .ic{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .tbl ul{list-style:none; padding:6px 0}
+  .tbl li{padding:6px 14px 6px 30px; font-size:14px; color:#b9c4d1; position:relative; border-radius:5px; margin:1px 6px}
+  .tbl li.key{color:var(--accentb); font-weight:600}
+  .tbl li.key::before{content:"\1F511"; position:absolute; left:8px; font-size:10px}
+  .tbl li.key.hot{animation:keypulse 1.15s ease-in-out infinite}
+  @keyframes keypulse{0%,100%{background:transparent; box-shadow:none}
+    50%{background:rgba(234,113,18,.20); box-shadow:0 0 12px rgba(234,113,18,.35)}}
+  .tbl li .ty{color:var(--muted); font-size:12px; margin-left:7px}
+  .work{flex:1; display:flex; flex-direction:column; min-width:0; min-height:0}
+  .ebar{height:44px; flex:0 0 auto; display:flex; align-items:center; padding:0 16px;
+    border-bottom:1px solid var(--border); background:var(--panel2)}
+  .ebar .lab{font-size:12px; letter-spacing:1.5px; color:var(--muted); font-weight:700}
+  #run{margin-left:auto; display:flex; align-items:center; gap:8px;
+    background:var(--accent); color:#fff; border:none; border-radius:7px; padding:8px 18px;
+    font-size:14px; font-weight:700; transition:transform .1s, background .15s, box-shadow .15s}
+  #run.flash{background:var(--accentb); transform:scale(.94); box-shadow:0 0 18px rgba(234,113,18,.6)}
+  .editor{flex:0 0 auto; min-height:170px; padding:20px 22px; font-size:21px; line-height:1.6;
+    background:var(--bg); white-space:pre; tab-size:2}
+  .editor .kw{color:var(--kw); font-weight:600}
+  .editor .num{color:var(--num)} .editor .op{color:var(--op); font-weight:700}
+  .caret{display:inline-block; width:2px; height:1.05em; background:#e8eef5; margin-left:1px;
+    transform:translateY(3px); animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .results{flex:1; min-height:0; border-top:1px solid var(--border); background:var(--panel2); overflow:auto}
+  .resbar{position:sticky; top:0; display:flex; align-items:center; gap:12px; padding:10px 20px;
+    background:var(--panel2); border-bottom:1px solid var(--border); font-size:13px; color:var(--muted)}
+  .resbar .ok{color:#3fb950; font-weight:600}
+  .placeholder{height:100%; display:flex; align-items:center; justify-content:center; color:#5b6675; font-size:16px}
+  .gridwrap{transform-origin:top left; animation:gridin .5s cubic-bezier(.2,.7,.3,1)}
+  @keyframes gridin{from{transform:scale(.96); opacity:.35} to{transform:none; opacity:1}}
+  table.grid{border-collapse:collapse; margin:8px 20px 24px}
+  table.grid th{background:var(--th); color:#cdd8e4; text-align:left; font-size:14px; font-weight:700;
+    padding:11px 22px; border-bottom:2px solid var(--accent); white-space:nowrap}
+  table.grid td{padding:10px 22px; font-size:15px; border-bottom:1px solid var(--border); white-space:nowrap}
+  table.grid td.numc{text-align:right; color:var(--num); font-variant-numeric:tabular-nums}
+  table.grid tbody tr{opacity:0; transform:translateY(4px); animation:rowin .25s forwards}
+  @keyframes rowin{to{opacity:1; transform:none}}
+  #spot{position:fixed; pointer-events:none; left:0; top:0; width:0; height:0;
+    border:2.5px solid var(--accent); border-radius:11px; opacity:0;
+    box-shadow:0 0 0 3px rgba(234,113,18,.14), 0 0 26px rgba(234,113,18,.42);
+    transition:left .55s cubic-bezier(.4,0,.2,1), top .55s cubic-bezier(.4,0,.2,1),
+      width .55s cubic-bezier(.4,0,.2,1), height .55s cubic-bezier(.4,0,.2,1), opacity .35s ease; z-index:60}
+  #spot.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span class="title" id="hTitle"></span>
+    <span class="db" id="hBadge"></span>
+  </header>
+  <div class="main">
+    <aside><h3>SCHEMA</h3><div id="tables"></div></aside>
+    <div class="work">
+      <div class="ebar"><span class="lab">QUERY</span>
+        <button id="run">&#9654; Run</button></div>
+      <div class="editor mono" id="editor"></div>
+      <div class="results" id="results"><div class="placeholder">Results will appear here when you run the query.</div></div>
+    </div>
+  </div>
+  <div id="spot"></div>
+</div>
+
+<script id="demo" type="application/json">__DEMO_JSON__</script>
+<script>
+const DEMO = JSON.parse(document.getElementById('demo').textContent);
+const app=document.getElementById('app'), editor=document.getElementById('editor'),
+  results=document.getElementById('results'), runBtn=document.getElementById('run'),
+  spot=document.getElementById('spot'), tablesEl=document.getElementById('tables');
+const D=DEMO.durations; let text="";
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+// size + header
+app.style.width=DEMO.size[0]+'px'; app.style.height=DEMO.size[1]+'px';
+document.getElementById('hTitle').innerHTML='<b>'+DEMO.header.title+'</b> &nbsp;&middot;&nbsp; '+(DEMO.header.subtitle||'');
+document.getElementById('hBadge').innerHTML=DEMO.header.badge?(DEMO.header.badge.replace(/(\S+)$/,'<b>$1</b>')):'';
+
+// schema panel
+const tableEls={};
+(DEMO.schema||[]).forEach(t=>{
+  const div=document.createElement('div'); div.className='tbl';
+  div.innerHTML='<div class="name"><span class="ic" style="background:'+(t.color||'#5aa9ff')+'"></span>'+t.name+'</div><ul>'+
+    t.columns.map(c=>'<li class="'+(c.key?'key':'')+'">'+c.name+' <span class="ty">'+(c.type||'')+'</span></li>').join('')+'</ul>';
+  tablesEl.appendChild(div); tableEls[t.name]=div;
+});
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function hl(t){let h=esc(t);
+  h=h.replace(/\b(SELECT|FROM|JOIN|ON|WHERE|AND|OR|AS|LEFT|RIGHT|INNER|OUTER|GROUP|BY|ORDER|LIMIT)\b/g,'<span class="kw">$1<\/span>');
+  h=h.replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="num">$1<\/span>');
+  h=h.replace(/\*/g,'<span class="op">*<\/span>'); return h;}
+function render(){ editor.innerHTML=hl(text)+'<span class="caret"></span>'; }
+function highlight(el,pad){ pad=pad==null?12:pad; if(!el){spot.classList.remove('on');return;}
+  const r=el.getBoundingClientRect();
+  spot.style.left=(r.left-pad)+'px'; spot.style.top=(r.top-pad)+'px';
+  spot.style.width=(r.width+pad*2)+'px'; spot.style.height=(r.height+pad*2)+'px'; spot.classList.add('on'); }
+function targetEl(t){ if(t==='editor')return editor; if(t==='results')return document.querySelector('.gridwrap')||results;
+  if(t==='schema'||t==='tables')return tablesEl; if(t&&t.table)return tableEls[t.table]; return null; }
+function keys(on){ document.querySelectorAll('.tbl li.key').forEach(e=>e.classList.toggle('hot',!!on)); }
+async function type(str,cps){ cps=cps||20; for(const ch of str){ text+=ch; render(); await sleep(1000/cps+Math.random()*40);} }
+async function back(n){ for(let i=0;i<n;i++){ text=text.slice(0,-1); render(); await sleep(38);} }
+async function setText(str){ while(text.length){ text=text.slice(0,-1); render(); await sleep(12);} await sleep(160); await type(str,21); }
+function showResults(cols,rows){
+  let h='<div class="resbar"><span class="ok">&#10004; Query OK</span><span>'+rows.length+' rows returned</span></div>';
+  h+='<div class="gridwrap"><table class="grid"><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>';
+  rows.forEach((r,i)=>{h+='<tr style="animation-delay:'+(i*45)+'ms">'+r.map((c,ci)=>'<td class="'+(ci>0?'numc':'')+'">'+c+'</td>').join('')+'</tr>';});
+  results.innerHTML=h+'</tbody></table></div>'; }
+async function run(cols,rows){ runBtn.classList.add('flash'); await sleep(180); runBtn.classList.remove('flash');
+  results.innerHTML='<div class="resbar"><span>Running…</span></div>'; await sleep(340); showResults(cols,rows); }
+
+async function doOp(op){
+  if(op.type!=null) await type(op.type);
+  else if(op.backspace!=null) await back(op.backspace);
+  else if(op.setText!=null) await setText(op.setText);
+  else if(op.run) await run(op.run.columns, op.run.rows);
+  else if(op.highlight!=null) highlight(targetEl(op.highlight), op.pad);
+  else if(op.keys!=null) keys(op.keys===true||op.keys==='on');
+  else if(op.wait!=null) await sleep(op.wait*1000);
+}
+async function scene(i){ const t0=performance.now();
+  for(const op of (DEMO.scenes[i].do||[])) await doOp(op);
+  const remain=D[i]*1000-(performance.now()-t0); if(remain>0) await sleep(remain); }
+
+async function director(){
+  app.classList.add('show'); await sleep(120);
+  for(let i=0;i<DEMO.scenes.length;i++) await scene(i);
+  spot.classList.remove('on'); document.body.dataset.done='1';
+}
+window.startDemo=()=>{ if(!window.__started){window.__started=1; render(); director();} };
+window.addEventListener('load',()=>{ render(); setTimeout(window.startDemo, (DEMO.startDelayMs!=null?DEMO.startDelayMs:600)); });
+</script>
+</body>
+</html>
